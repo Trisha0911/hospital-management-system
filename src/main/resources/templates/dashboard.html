@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+
+    <title>Hospital Dashboard</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <style>
+
+        body{
+            background:#f4f7fc;
+            font-family:Arial;
+        }
+
+        /* Sidebar */
+
+        .sidebar{
+
+            width:250px;
+
+            height:100vh;
+
+            position:fixed;
+
+            background:linear-gradient(
+                    180deg,
+                    #141e30,
+                    #243b55);
+
+            padding-top:20px;
+
+            color:white;
+        }
+
+        .sidebar h2{
+
+            text-align:center;
+
+            margin-bottom:40px;
+
+            font-weight:bold;
+        }
+
+        .sidebar a{
+
+            display:block;
+
+            color:white;
+
+            padding:15px 25px;
+
+            text-decoration:none;
+
+            transition:0.3s;
+
+            font-size:17px;
+        }
+
+        .sidebar a:hover{
+
+            background:#0d6efd;
+
+            padding-left:35px;
+        }
+
+        /* Main Content */
+
+        .main-content{
+
+            margin-left:250px;
+
+            padding:30px;
+        }
+
+        .topbar{
+
+            background:white;
+
+            padding:20px;
+
+            border-radius:15px;
+
+            box-shadow:0 5px 15px rgba(0,0,0,0.1);
+
+            margin-bottom:30px;
+        }
+
+        .dashboard-card{
+
+            border:none;
+
+            border-radius:20px;
+
+            color:white;
+
+            padding:30px;
+
+            transition:0.4s;
+
+            box-shadow:0 8px 20px rgba(0,0,0,0.15);
+        }
+
+        .dashboard-card:hover{
+
+            transform:translateY(-8px);
+        }
+
+        .patients-card{
+            background:linear-gradient(
+                    135deg,
+                    #36d1dc,
+                    #5b86e5);
+        }
+
+        .doctors-card{
+            background:linear-gradient(
+                    135deg,
+                    #11998e,
+                    #38ef7d);
+        }
+
+        .appointments-card{
+            background:linear-gradient(
+                    135deg,
+                    #fc4a1a,
+                    #f7b733);
+        }
+
+        .icon{
+
+            font-size:50px;
+
+            margin-bottom:15px;
+        }
+
+        .count{
+
+            font-size:40px;
+
+            font-weight:bold;
+        }
+
+        .welcome-text{
+
+            font-size:30px;
+
+            font-weight:bold;
+        }
+
+        .chart-card{
+
+            border:none;
+
+            border-radius:20px;
+
+            background:white;
+
+            box-shadow:0 8px 20px rgba(0,0,0,0.1);
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+<!-- Sidebar -->
+
+<div class="sidebar">
+
+    <h2>
+        HMS Panel
+    </h2>
+
+    <a href="/dashboard">
+
+        <i class="fa-solid fa-house"></i>
+
+        Dashboard
+
+    </a>
+
+    <a href="/patients">
+
+        <i class="fa-solid fa-bed"></i>
+
+        Patients
+
+    </a>
+
+    <a href="/doctors">
+
+        <i class="fa-solid fa-user-doctor"></i>
+
+        Doctors
+
+    </a>
+
+    <a href="/appointments">
+
+        <i class="fa-solid fa-calendar-check"></i>
+
+        Appointments
+
+    </a>
+
+    <a href="/">
+
+        <i class="fa-solid fa-right-from-bracket"></i>
+
+        Logout
+
+    </a>
+
+</div>
+
+<!-- Main Content -->
+
+<div class="main-content">
+
+    <!-- Topbar -->
+
+    <div class="topbar">
+
+        <div class="welcome-text">
+
+            Welcome to Hospital Management Dashboard
+
+        </div>
+
+    </div>
+
+    <!-- Dashboard Cards -->
+
+    <div class="row g-4">
+
+        <!-- Patients -->
+
+        <div class="col-md-4">
+
+            <div class="dashboard-card patients-card">
+
+                <div class="icon">
+
+                    <i class="fa-solid fa-bed"></i>
+
+                </div>
+
+                <h3>Total Patients</h3>
+
+                <div class="count"
+                     th:text="${patientCount}">
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- Doctors -->
+
+        <div class="col-md-4">
+
+            <div class="dashboard-card doctors-card">
+
+                <div class="icon">
+
+                    <i class="fa-solid fa-user-doctor"></i>
+
+                </div>
+
+                <h3>Total Doctors</h3>
+
+                <div class="count"
+                     th:text="${doctorCount}">
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- Appointments -->
+
+        <div class="col-md-4">
+
+            <div class="dashboard-card appointments-card">
+
+                <div class="icon">
+
+                    <i class="fa-solid fa-calendar-check"></i>
+
+                </div>
+
+                <h3>Total Appointments</h3>
+
+                <div class="count"
+                     th:text="${appointmentCount}">
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- Charts Section -->
+
+    <div class="row mt-5">
+
+        <!-- Bar Chart -->
+
+        <div class="col-md-6">
+
+            <div class="card chart-card p-4">
+
+                <h4 class="mb-4">
+                    Hospital Analytics
+                </h4>
+
+                <canvas id="hospitalChart"></canvas>
+
+            </div>
+
+        </div>
+
+        <!-- Doughnut Chart -->
+
+        <div class="col-md-6">
+
+            <div class="card chart-card p-4">
+
+                <h4 class="mb-4">
+                    System Overview
+                </h4>
+
+                <canvas id="overviewChart"></canvas>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+<!-- Chart JS -->
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+
+    // Bar Chart
+
+    const ctx =
+        document.getElementById('hospitalChart');
+
+    new Chart(ctx, {
+
+        type: 'bar',
+
+        data: {
+
+            labels: [
+
+                'Patients',
+
+                'Doctors',
+
+                'Appointments'
+
+            ],
+
+            datasets: [{
+
+                label: 'Hospital Data',
+
+                data: [
+
+                    [[${patientCount}]],
+
+                    [[${doctorCount}]],
+
+                    [[${appointmentCount}]]
+
+                ],
+
+                backgroundColor: [
+
+                    '#36d1dc',
+
+                    '#38ef7d',
+
+                    '#f7b733'
+                ],
+
+                borderRadius:10
+
+            }]
+        }
+    });
+
+    // Doughnut Chart
+
+    const ctx2 =
+        document.getElementById('overviewChart');
+
+    new Chart(ctx2, {
+
+        type: 'doughnut',
+
+        data: {
+
+            labels: [
+
+                'Patients',
+
+                'Doctors',
+
+                'Appointments'
+
+            ],
+
+            datasets: [{
+
+                data: [
+
+                    [[${patientCount}]],
+
+                    [[${doctorCount}]],
+
+                    [[${appointmentCount}]]
+
+                ],
+
+                backgroundColor: [
+
+                    '#5b86e5',
+
+                    '#11998e',
+
+                    '#fc4a1a'
+                ]
+            }]
+        }
+    });
+
+</script>
+
+</body>
+</html>
